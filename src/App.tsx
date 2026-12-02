@@ -8,7 +8,6 @@ import {
   ClipboardPaste,
   Download,
   FolderKanban,
-  HardDrive,
   Info,
   Layers,
   Link2,
@@ -23,10 +22,11 @@ import {
   X,
 } from 'lucide-react';
 import { AboutModal } from './components/AboutModal';
+import { CommandCockpit } from './components/CommandCockpit';
+import { DatastreamFlow } from './components/DatastreamFlow';
 import { DownloadCard } from './components/DownloadCard';
 import { DownloadDetailsModal } from './components/DownloadDetailsModal';
 import { HarmonLogo } from './components/HarmonLogo';
-import { SpeedChart } from './components/SpeedChart';
 import { CategoriesView } from './pages/CategoriesView';
 import { LinkGrabberView } from './pages/LinkGrabberView';
 import { QueueView } from './pages/QueueView';
@@ -325,15 +325,15 @@ export default function App() {
   const currentNavTitle = navItems.find((i) => i.id === nav)?.label || 'Dashboard';
 
   return (
-    <div className="min-h-screen bg-[#030712] text-[#F5F8FF] relative overflow-x-hidden flex">
-      {/* Subtle atmospheric HarmonAI glow accents matching design reference */}
+    <div className="min-h-screen bg-[#020813] harmonai-hud-grid text-[#F5F8FF] relative overflow-x-hidden flex">
+      {/* Subtle atmospheric HarmonAI glow accents */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden z-0"
       >
-        <div className="absolute -top-40 right-0 w-[620px] h-[620px] rounded-full bg-[#087BFF]/12 blur-[140px]" />
-        <div className="absolute top-1/3 left-52 w-[420px] h-[420px] rounded-full bg-[#00D5FF]/6 blur-[130px]" />
-        <div className="absolute -bottom-48 right-1/4 w-[520px] h-[520px] rounded-full bg-[#853EFF]/10 blur-[150px]" />
+        <div className="absolute -top-44 right-0 w-[680px] h-[680px] rounded-full bg-[#087BFF]/14 blur-[150px]" />
+        <div className="absolute top-1/3 left-56 w-[480px] h-[480px] rounded-full bg-[#00D5FF]/7 blur-[140px]" />
+        <div className="absolute -bottom-48 right-1/4 w-[540px] h-[540px] rounded-full bg-[#853EFF]/10 blur-[160px]" />
       </div>
 
       {/* Left Sidebar */}
@@ -577,15 +577,15 @@ export default function App() {
         <main className="flex-1 p-4 lg:p-7 max-w-[1440px] w-full mx-auto space-y-6">
           {nav === 'dashboard' && (
             <>
-              {/* Quick URL Input Bar */}
-              <section className="harmonai-glass rounded-2xl p-5 space-y-4" aria-label="Add download URL">
+              {/* Quick URL Command Bar */}
+              <section className="harmonai-hud-frame hud-brackets rounded-2xl p-4 sm:p-5 space-y-3.5" aria-label="Add download URL">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="font-display text-base font-semibold text-[#F5F8FF]">
                       Download Smarter. Take Control.
                     </h2>
                     <p className="text-xs text-[#9AAFC8] mt-0.5">
-                      Paste a direct HTTP/HTTPS file link to analyze headers, probe Range support, and start segmented transfer.
+                      Paste a direct HTTP/HTTPS file link to probe Range support and launch multi-segment acceleration.
                     </p>
                   </div>
                   <button
@@ -593,12 +593,12 @@ export default function App() {
                     onClick={() => setNav('grabber')}
                     className="text-xs font-medium text-[#00D5FF] hover:underline whitespace-nowrap"
                   >
-                    Need multiple URLs? Open Link Grabber →
+                    Batch URLs? Open Link Grabber →
                   </button>
                 </div>
 
                 <div className="flex flex-col xl:flex-row gap-2.5">
-                  <div className="flex-1 flex items-center gap-2 bg-[#030712]/85 border border-white/15 rounded-xl px-3 focus-within:border-[#00D5FF]/70">
+                  <div className="flex-1 flex items-center gap-2 bg-[#020813]/90 border border-[#00D5FF]/25 rounded-xl px-3 focus-within:border-[#00D5FF]">
                     <Link2 className="w-4 h-4 text-[#00D5FF] shrink-0" />
                     <input
                       ref={urlInputRef}
@@ -632,7 +632,7 @@ export default function App() {
                       value={selectedCategory}
                       onChange={(e) => setSelectedCategory(e.target.value)}
                       aria-label="Destination category folder"
-                      className="bg-[#030712]/85 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-[#F5F8FF]"
+                      className="bg-[#020813]/90 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-[#F5F8FF]"
                     >
                       <option value="Auto">Auto Folder</option>
                       {snapshot.categories.map((c) => (
@@ -700,82 +700,43 @@ export default function App() {
                 )}
               </section>
 
-              {/* 4-Column Metric Strip */}
-              <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4" aria-label="Download metrics">
-                <div className="harmonai-glass rounded-2xl p-4 xl:col-span-2 flex flex-col justify-between gap-3">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <div>
-                      <div className="text-xs text-[#9AAFC8]">Current Global Speed</div>
-                      <div className="font-mono text-2xl font-bold text-[#00D5FF] tabular-nums mt-0.5">
-                        {formatSpeed(snapshot.stats.currentGlobalSpeedBps)}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xs text-[#9AAFC8]">Average Speed</div>
-                      <div className="font-mono text-sm font-semibold text-[#F5F8FF] tabular-nums mt-0.5">
-                        {formatSpeed(snapshot.stats.averageSpeedBps)}
-                      </div>
-                    </div>
-                  </div>
-                  <SpeedChart
-                    samples={snapshot.stats.speedHistory}
-                    currentSpeedBps={snapshot.stats.currentGlobalSpeedBps}
-                  />
-                </div>
+              {/* 3-Column HUD Command Cockpit (Circular Gauges + 3D Wireframe/Orbital Core + Side Telemetry) */}
+              <CommandCockpit
+                snapshot={snapshot}
+                onToggleQueue={() => {
+                  const req = snapshot.queue.running ? api.pauseQueue() : api.startQueue();
+                  req.then((r) => setSnapshot(r.snapshot)).catch(() => {});
+                }}
+                onUpdateSettings={async (partial) => {
+                  const res = await api.updateSettings(partial);
+                  setSnapshot(res.snapshot);
+                }}
+              />
 
-                <div className="harmonai-glass rounded-2xl p-4 flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="text-xs text-[#9AAFC8]">Active & Queued</div>
-                    <div className="font-mono text-2xl font-bold text-[#F5F8FF] tabular-nums mt-1">
-                      {snapshot.stats.activeDownloads} active
-                    </div>
-                    <p className="text-xs text-[#9AAFC8] mt-1 font-mono tabular-nums">
-                      {snapshot.queue.queuedCount} queued · {snapshot.stats.completedDownloads} completed
-                    </p>
-                  </div>
-                  <div className="pt-3 border-t border-white/10">
-                    <div className="text-xs text-[#9AAFC8]">Total Downloaded Data</div>
-                    <div className="font-mono text-lg font-semibold text-[#00D5FF] tabular-nums mt-0.5">
-                      {formatBytes(snapshot.stats.totalDownloadedBytes)}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="harmonai-glass rounded-2xl p-4 flex flex-col justify-between gap-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="text-xs text-[#9AAFC8]">Available Disk Space</div>
-                      <div className="font-mono text-2xl font-bold text-[#F5F8FF] tabular-nums mt-1">
-                        {formatBytes(snapshot.disk.freeBytes)}
-                      </div>
-                    </div>
-                    <HardDrive className="w-5 h-5 text-[#00D5FF] shrink-0" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="h-1.5 w-full rounded-full bg-[#030712] overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-[#087BFF] to-[#853EFF]"
-                        style={{
-                          width: `${
-                            snapshot.disk.totalBytes > 0
-                              ? Math.min(
-                                  100,
-                                  ((snapshot.disk.totalBytes - snapshot.disk.freeBytes) /
-                                    snapshot.disk.totalBytes) *
-                                    100
-                                )
-                              : 0
-                          }%`,
-                        }}
-                      />
-                    </div>
-                    <p className="text-[11px] text-[#9AAFC8] truncate" title={snapshot.disk.downloadRoot}>
-                      {snapshot.disk.downloadRoot}
-                    </p>
-                  </div>
-                </div>
-              </section>
+              {/* Live Particle Datastream Flow (Source Hosts -> Individual Downloads -> Transfer States) */}
+              <DatastreamFlow
+                downloads={snapshot.downloads}
+                activeSpeedBps={snapshot.stats.currentGlobalSpeedBps}
+                scope="dashboard"
+                onSelectDownload={(d) => setDetailsItem(d)}
+                onOpenLinkGrabber={() => setNav('grabber')}
+              />
             </>
+          )}
+
+          {/* Scoped Status Datastream Flow for All Downloads / Active / Completed / Failed / Paused tabs */}
+          {(nav === 'all' ||
+            nav === 'active' ||
+            nav === 'completed' ||
+            nav === 'failed' ||
+            nav === 'paused') && (
+            <DatastreamFlow
+              downloads={snapshot.downloads}
+              activeSpeedBps={snapshot.stats.currentGlobalSpeedBps}
+              scope={nav}
+              onSelectDownload={(d) => setDetailsItem(d)}
+              onOpenLinkGrabber={() => setNav('grabber')}
+            />
           )}
 
           {/* Downloads List (Dashboard + Filtered List Views) */}

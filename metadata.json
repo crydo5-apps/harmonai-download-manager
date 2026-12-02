@@ -1,0 +1,8 @@
+{
+  "name": "HarmonAI Download Manager",
+  "description": "Download Smarter. Take Control. Local-first Windows and desktop download manager with segmented HTTP/HTTPS acceleration, Link Grabber, queue scheduling, SQLite persistence, and floating download monitor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

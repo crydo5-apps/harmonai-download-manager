@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --bg-abyss: #030712;
+    --bg-midnight: #071226;
+    --bg-panel: #0B1930;
+    --accent-cyan: #00D5FF;
+    --accent-blue: #087BFF;
+    --accent-purple: #853EFF;
+    --text-primary: #F5F8FF;
+    --text-secondary: #9AAFC8;
+  }
+
+  html, body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-abyss);
+    color: var(--text-primary);
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* HarmonAI subtle atmospheric luxury surfaces */
+.harmonai-glass {
+  background: linear-gradient(155deg, rgba(11, 25, 48, 0.78) 0%, rgba(7, 18, 38, 0.88) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 213, 255, 0.14);
+}
+
+.harmonai-glass-elevated {
+  background: linear-gradient(160deg, rgba(13, 30, 58, 0.9) 0%, rgba(7, 18, 38, 0.94) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 213, 255, 0.24);
+  box-shadow: 0 20px 50px rgba(3, 7, 18, 0.72), 0 0 32px rgba(8, 123, 255, 0.08);
+}
+
+.harmonai-primary-btn {
+  background: linear-gradient(135deg, #087BFF 0%, #00D5FF 100%);
+  color: #030712;
+  font-weight: 600;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease, box-shadow 160ms ease;
+}
+
+.harmonai-primary-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 0 20px rgba(0, 213, 255, 0.35);
+}
+
+.harmonai-primary-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Subtle custom scrollbars matching dark navy theme */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(3, 7, 18, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(154, 175, 200, 0.22);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 213, 255, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
